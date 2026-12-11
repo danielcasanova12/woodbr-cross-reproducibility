@@ -1,6 +1,6 @@
-# WoodBR-Cross — candidato de análise para GitHub
+# WoodBR-Cross — pacote de análise reprodutível
 
-**Snapshot público de reprodutibilidade.** Esta distribuição contém código, resultados agregados e figuras. A licença do código, os metadados finais de autoria/citação e a autorização para materiais derivados omitidos continuam pendentes; veja `docs/PUBLICATION_GATES.md`.
+**Snapshot público de reprodutibilidade.** O conteúdo original incluído neste repositório está sob CC0 1.0 Universal. A licença do dataset de origem e as pendências relativas a materiais de terceiros permanecem separadas; veja `docs/DATA_AND_LICENSE.md` e `docs/PUBLICATION_GATES.md`.
 
 ## Conteúdo
 
@@ -13,13 +13,13 @@
 
 ## Dataset fixado
 
-O estudo usa `Casanovafeat/WoodBR-Cross` no commit `6e36ebaa5e7a0f2d69b6831e4df07e9a45d00d4a`. A licença registrada nessa revisão é CC BY-NC 4.0. Este candidato não inclui imagens do dataset. Para recuperar o mesmo snapshot, use Git LFS, faça checkout desse commit e preserve os caminhos em `scripts/training/dataset/`. A versão `metadata_full.csv` tem hash SHA-256 `5081654c70eb8a8171ece0378dd4e7741c797514d330756cf98457cdf993760e`.
+O estudo usa `Casanovafeat/WoodBR-Cross` no commit `6e36ebaa5e7a0f2d69b6831e4df07e9a45d00d4a`. A licença registrada nessa revisão é CC BY-NC 4.0. Esta distribuição não inclui imagens do dataset. Para recuperar o mesmo snapshot, use Git LFS, faça checkout desse commit e preserve os caminhos em `scripts/training/dataset/`. A versão `metadata_full.csv` tem hash SHA-256 `5081654c70eb8a8171ece0378dd4e7741c797514d330756cf98457cdf993760e`.
 
 O subconjunto congelado parte de 3.406 linhas em `dataset_final`, retém 3.404 hashes distintos, 20 espécies, 14 gêneros e 214 vouchers após remover duas duplicatas exatas. Consulte `manifests/README.md` e `docs/DATA_AND_LICENSE.md` antes de preparar manifests derivados.
 
 ## Reprodução analítica
 
-Os agregadores precisam das tabelas de decisão LOSO/LOGO por voucher sob `new_protocol_outputs/`, além de `unknown_genus_rates_95.csv`. Esses arquivos não estão nesta distribuição candidata porque incluem identificadores/decisões derivadas cuja redistribuição aguarda confirmação. Por isso, os scripts estão preparados, mas não podem ser executados apenas com este ZIP. A reconstrução analítica foi testada separadamente no pacote interno e está descrita em `docs/REPRODUCIBILITY.md`.
+Os agregadores precisam das tabelas de decisão LOSO/LOGO por voucher sob `new_protocol_outputs/`, além de `unknown_genus_rates_95.csv`. Esses arquivos não estão nesta distribuição porque incluem identificadores/decisões derivadas cuja redistribuição aguarda confirmação. Por isso, os scripts estão preparados, mas não podem ser executados apenas com este ZIP. A reconstrução analítica foi testada separadamente no pacote interno e está descrita em `docs/REPRODUCIBILITY.md`.
 
 Depois que as entradas autorizadas forem fornecidas, com Python 3.10.12 e dependências instaladas:
 
@@ -33,5 +33,4 @@ Isso não treina modelos. Treinamento é opcional, exige dataset e GPU, e requer
 
 ## Citação e licenças
 
-`CITATION.cff` é um rascunho sem autores confirmados. Nenhuma licença foi atribuída ao código. A licença do dataset não cobre automaticamente o código ou outputs derivados. Consulte `docs/PUBLICATION_GATES.md`; não publique enquanto os itens pendentes não forem aprovados.
-
+Todo o conteúdo original incluído neste repositório — código, documentação, figuras, resultados agregados, configurações e manifests — está dedicado ao domínio público sob CC0 1.0 Universal (consulte `LICENSE` e https://creativecommons.org/publicdomain/zero/1.0/). A dedicação cobre os direitos que o responsável pode licenciar; não altera a licença do dataset de origem nem os direitos de materiais de terceiros. O snapshot do dataset indicado acima permanece sob CC BY-NC 4.0. `CITATION.cff` continua como rascunho até a confirmação da autoria e dos metadados bibliográficos.

@@ -1,12 +1,11 @@
-# Pendências para tornar o candidato publicável
+# Pendências de citação e materiais não incluídos
 
-- Obter aprovação dos autores para licença do código; não há arquivo `LICENSE` neste pacote.
-- Confirmar autores, ordem, afiliações e metadados da citação CFF.
-- Confirmar redistribuição de decisões por voucher, manifests de split, caches `.npz` e tabelas derivadas. Esses arquivos foram omitidos.
-- Confirmar direitos e URL do repositório do piloto externo; não foi adicionado URL por inferência.
-- Confirmar a atribuição oficial da coleção e autorização de qualquer informação adicional.
-- Conferir o manifesto de arquivos e a licença do dataset no snapshot fixado.
+- O conteúdo original deste repositório está sob CC0 1.0 Universal (`LICENSE`), dentro dos direitos que o responsável pode licenciar. O dataset de origem e quaisquer materiais de terceiros mantêm suas próprias condições.
+- Confirmar autores, ordem, afiliações e metadados bibliográficos do `CITATION.cff`.
+- Confirmar a redistribuição de decisões por voucher, manifests de split, caches `.npz` e tabelas derivadas detalhadas; esses arquivos foram omitidos.
+- Confirmar direitos e URL do repositório do piloto externo; nenhum URL foi adicionado por inferência.
+- Confirmar a atribuição oficial da coleção e a autorização de qualquer informação adicional.
+- Conferir o snapshot e a licença aplicável do dataset ao preparar uma nova distribuição.
 - Conferir os pareceres no portal; nenhum texto editorial confidencial está incluído.
 
-As pendências acima continuam abertas neste snapshot público. Esta versão não distribui imagens, checkpoints, decisões/scores por voucher nem textos editoriais confidenciais.
-
+Esta distribuição pública não inclui imagens, checkpoints, decisões ou scores por voucher nem textos editoriais confidenciais. A CC0 deste repositório não altera a licença CC BY-NC 4.0 registrada para o snapshot do dataset nem direitos de terceiros.
