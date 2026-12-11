@@ -1,0 +1,61 @@
+{
+  "status": "complete",
+  "design": "leave-one-genus-out for all 14 Fabaceae genera",
+  "independent_calibration": "test fold f; calibration fold (f+1)%5 from the same model; train on remaining three known folds",
+  "unknown_genus_excluded_from_training_validation_calibration": true,
+  "known_fold_assignment": "StratifiedGroupKFold by genus, groups=duplicate_component, seed=1907",
+  "models_planned": 70,
+  "outer_folds_per_genus": 5,
+  "held_genera": [
+    "Albizia",
+    "Anadenanthera",
+    "Apuleia",
+    "Bowdichia",
+    "Chamaecrista",
+    "Copaifera",
+    "Dialium",
+    "Hymenaea",
+    "Parkia",
+    "Paubrasilia",
+    "Peltogyne",
+    "Piptadenia",
+    "Tachigali",
+    "Vouacapoua"
+  ],
+  "architecture": "ResNet-50 IMAGENET1K_V2; all layers fine-tuned",
+  "image_size": 448,
+  "batch_size": 24,
+  "normalization": "ImageNet mean/std; aspect-preserving resize and mean-filled square padding",
+  "augmentation": [
+    "90-degree rotations",
+    "horizontal/vertical flips p=.5",
+    "brightness/contrast +/-15%"
+  ],
+  "optimizer": "AdamW",
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "epochs": 50,
+  "early_stopping": "patience 8 by specimen macro-F1 on internal validation",
+  "calibration_targets": [
+    0.9,
+    0.95,
+    0.99
+  ],
+  "threshold_direction": "higher score means known; accept score >= threshold",
+  "methods": {
+    "msp": "maximum of mean per-image softmax probabilities per voucher",
+    "energy": "mean image logsumexp logits, T=1; higher is known"
+  },
+  "training_seed": 20261007,
+  "partition_seed": 1907,
+  "source_manifest_sha256": "91385cb7111ac2b4d50ad2eb75aede25d16e56f94a84cdd9f3e6dec451f169dd",
+  "training_script_sha256": "f48e333657dbcee8fb751f077174978fe8803bc3fa87b355048388cd668705c6",
+  "environment": {
+    "python": "3.10.12",
+    "pytorch": "2.5.1+cu124",
+    "torchvision": "0.20.1+cu124",
+    "scikit_learn": "1.5.2",
+    "cuda_runtime": "12.4",
+    "device": "Tesla V100-SXM2-32GB"
+  }
+}

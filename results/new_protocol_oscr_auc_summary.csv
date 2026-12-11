@@ -1,0 +1,9 @@
+﻿protocol,method,x_axis,models,held_genera,held_taxonomic_units,mean_oscr_auc,ci95_low_holdout_unit_bootstrap,ci95_high_holdout_unit_bootstrap,bootstrap_replicates,bootstrap_seed,bootstrap_unit
+loso,msp,unknown_fpr_micro_model_mean,55,5,11,0.7905048277384616,0.7463583470582964,0.8331070145815612,2000,20261211,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro
+loso,msp,unknown_far_macro_by_genus,55,5,11,0.7930149088945202,0.7272118715271354,0.8530954785495996,2000,20261212,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro
+loso,energy,unknown_fpr_micro_model_mean,55,5,11,0.7925507351202997,0.7558352368101477,0.8299288641810417,2000,20261221,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro
+loso,energy,unknown_far_macro_by_genus,55,5,11,0.7959047706126399,0.7416509999260306,0.8500450728833675,2000,20261222,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro
+logo,msp,unknown_fpr_micro_model_mean,70,14,14,0.7976118734339914,0.7418372085019946,0.8415246180146932,2000,20262211,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro
+logo,msp,unknown_far_macro_by_genus,70,14,14,0.7976118734339914,0.7406547289788723,0.8417918898314238,2000,20262212,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro
+logo,energy,unknown_fpr_micro_model_mean,70,14,14,0.8016334224395211,0.7485167859569193,0.8494569531828166,2000,20262221,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro
+logo,energy,unknown_far_macro_by_genus,70,14,14,0.8016334224395211,0.7482716541066765,0.8471336205750702,2000,20262222,held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro

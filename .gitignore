@@ -1,0 +1,27 @@
+# Dataset and protected inputs
+data/
+dataset/
+inputs/image_manifest.csv
+new_protocol_outputs/*/loso_decisions.csv
+new_protocol_outputs/*/logo_decisions.csv
+new_protocol_outputs/image_effort_scores/
+*.npz
+*.pt
+*.pth
+*.ckpt
+
+# Runtime artefacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+logs/
+checkpoints/
+cache/
+MPLCONFIGDIR/
+
+# Local/system credentials and editor state
+.env
+.ssh/
+.DS_Store
+Thumbs.db

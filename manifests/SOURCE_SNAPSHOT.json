@@ -1,0 +1,13 @@
+{
+  "dataset": "Casanovafeat/WoodBR-Cross",
+  "revision": "6e36ebaa5e7a0f2d69b6831e4df07e9a45d00d4a",
+  "metadata_sha256": "5081654c70eb8a8171ece0378dd4e7741c797514d330756cf98457cdf993760e",
+  "experiment_manifest_sha256": "91385cb7111ac2b4d50ad2eb75aede25d16e56f94a84cdd9f3e6dec451f169dd",
+  "source_rows": 3406,
+  "deduplicated_images": 3404,
+  "vouchers": 214,
+  "species": 20,
+  "genera": 14,
+  "license_recorded_for_dataset_revision": "CC BY-NC 4.0",
+  "voucher_level_manifests_included": false
+}
