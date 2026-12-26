@@ -48,9 +48,16 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def curve(scores: np.ndarray, predicted: np.ndarray, actual: np.ndarray,
-          roles: np.ndarray, genera: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    valid = np.isfinite(scores) & np.isin(roles, ("known", "unknown_species", "unknown_genus"))
+def curve(
+    scores: np.ndarray,
+    predicted: np.ndarray,
+    actual: np.ndarray,
+    roles: np.ndarray,
+    genera: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    valid = np.isfinite(scores) & np.isin(
+        roles, ("known", "unknown_species", "unknown_genus")
+    )
     unknown = valid & (roles != "known")
     known = valid & (roles == "known")
     if not unknown.any() or not known.any():
@@ -58,10 +65,20 @@ def curve(scores: np.ndarray, predicted: np.ndarray, actual: np.ndarray,
     score = scores[valid].astype(np.float64)
     is_unknown = roles[valid] != "known"
     correct_known = (~is_unknown) & (predicted[valid] == actual[valid])
-    unknown_genera, unknown_counts = np.unique(genera[valid][is_unknown], return_counts=True)
-    genus_weight = {g: 1.0 / (len(unknown_genera) * int(n)) for g, n in zip(unknown_genera, unknown_counts)}
-    weights = np.asarray([genus_weight[g] if flag else 0.0
-                          for g, flag in zip(genera[valid], is_unknown)], dtype=np.float64)
+    unknown_genera, unknown_counts = np.unique(
+        genera[valid][is_unknown], return_counts=True
+    )
+    genus_weight = {
+        g: 1.0 / (len(unknown_genera) * int(n))
+        for g, n in zip(unknown_genera, unknown_counts)
+    }
+    weights = np.asarray(
+        [
+            genus_weight[g] if flag else 0.0
+            for g, flag in zip(genera[valid], is_unknown)
+        ],
+        dtype=np.float64,
+    )
     order = np.argsort(-score, kind="mergesort")
     sorted_score = score[order]
     sorted_unknown = is_unknown[order].astype(np.int64)
@@ -94,8 +111,10 @@ def curve(scores: np.ndarray, predicted: np.ndarray, actual: np.ndarray,
     macro_unique, macro_ccr = collapse(macro_x)
     micro_grid = np.interp(GRID, micro_unique, micro_ccr)
     macro_grid = np.interp(GRID, macro_unique, macro_ccr)
-    auc = np.asarray([np.trapz(micro_ccr, micro_unique),
-                      np.trapz(macro_ccr, macro_unique)], dtype=np.float64)
+    auc = np.asarray(
+        [np.trapz(micro_ccr, micro_unique), np.trapz(macro_ccr, macro_unique)],
+        dtype=np.float64,
+    )
     return micro_grid, macro_grid, GRID.copy(), auc
 
 
@@ -104,7 +123,9 @@ def task_rows(task: str, decisions_path: Path) -> tuple[list[dict], dict, dict]:
     expected_models = 55 if task == "loso" else 70
     model_ids = sorted({r["model_id"] for r in rows})
     if len(model_ids) != expected_models:
-        raise RuntimeError(f"{task} requires {expected_models} models; found {len(model_ids)}")
+        raise RuntimeError(
+            f"{task} requires {expected_models} models; found {len(model_ids)}"
+        )
     model_curves: dict[tuple[str, str], dict] = {}
     metadata: dict[str, dict] = {}
     auc_rows = []
@@ -115,33 +136,52 @@ def task_rows(task: str, decisions_path: Path) -> tuple[list[dict], dict, dict]:
         fold_values = {int(r["test_fold"]) for r in model_rows}
         if len(fold_values) != 1:
             raise RuntimeError(f"Inconsistent test fold within {task}/{model_id}")
-        metadata[model_id] = {"held_genus": held_genus, "held_unit": held_unit,
-                              "fold": next(iter(fold_values))}
+        metadata[model_id] = {
+            "held_genus": held_genus,
+            "held_unit": held_unit,
+            "fold": next(iter(fold_values)),
+        }
         for method in METHODS:
             selected = [r for r in model_rows if r["method"] == method]
             cells = [(r["role"], r["voucher_id"]) for r in selected]
             if len(cells) != len(set(cells)):
-                raise RuntimeError(f"Duplicate voucher score for {task}/{model_id}/{method}")
+                raise RuntimeError(
+                    f"Duplicate voucher score for {task}/{model_id}/{method}"
+                )
             roles = np.asarray([r["role"] for r in selected], dtype=str)
             scores = np.asarray([float(r["score"]) for r in selected], dtype=np.float64)
             predicted = np.asarray([r["predicted_genus"] for r in selected], dtype=str)
             actual = np.asarray([r["true_genus"] for r in selected], dtype=str)
             genera = actual.copy()
             micro, macro, _, aucs = curve(scores, predicted, actual, roles, genera)
-            model_curves[(model_id, method)] = {"micro": micro, "macro": macro,
-                                                "micro_auc": float(aucs[0]),
-                                                "macro_auc": float(aucs[1])}
-            auc_rows.append({"protocol": task, "model_id": model_id, "held_genus": held_genus,
-                             "held_unit": held_unit, "test_fold": metadata[model_id]["fold"],
-                             "method": method, "oscr_auc_micro": float(aucs[0]),
-                             "oscr_auc_macro": float(aucs[1]), "known_vouchers": int((roles == "known").sum()),
-                             "unknown_vouchers": int((roles != "known").sum()),
-                             "unknown_acceptance_direction": "score >= swept threshold",
-                             "known_correctness": "predicted_genus == true_genus"})
+            model_curves[(model_id, method)] = {
+                "micro": micro,
+                "macro": macro,
+                "micro_auc": float(aucs[0]),
+                "macro_auc": float(aucs[1]),
+            }
+            auc_rows.append(
+                {
+                    "protocol": task,
+                    "model_id": model_id,
+                    "held_genus": held_genus,
+                    "held_unit": held_unit,
+                    "test_fold": metadata[model_id]["fold"],
+                    "method": method,
+                    "oscr_auc_micro": float(aucs[0]),
+                    "oscr_auc_macro": float(aucs[1]),
+                    "known_vouchers": int((roles == "known").sum()),
+                    "unknown_vouchers": int((roles != "known").sum()),
+                    "unknown_acceptance_direction": "score >= swept threshold",
+                    "known_correctness": "predicted_genus == true_genus",
+                }
+            )
     return auc_rows, model_curves, metadata
 
 
-def unit_curves(task: str, method: str, curves: dict, metadata: dict) -> tuple[list[str], dict]:
+def unit_curves(
+    task: str, method: str, curves: dict, metadata: dict
+) -> tuple[list[str], dict]:
     # First average the five held-out folds within each taxonomic unit.
     nested = defaultdict(lambda: defaultdict(list))
     for (model_id, curve_method), values in curves.items():
@@ -153,19 +193,31 @@ def unit_curves(task: str, method: str, curves: dict, metadata: dict) -> tuple[l
     for genus, children in nested.items():
         units[genus] = {}
         for unit, reps in children.items():
-            folds = [metadata[mid]["fold"] for (mid, m) in curves
-                     if m == method and metadata[mid]["held_genus"] == genus
-                     and metadata[mid]["held_unit"] == unit]
+            folds = [
+                metadata[mid]["fold"]
+                for (mid, m) in curves
+                if m == method
+                and metadata[mid]["held_genus"] == genus
+                and metadata[mid]["held_unit"] == unit
+            ]
             if len(reps) != 5 or sorted(folds) != [0, 1, 2, 3, 4]:
                 raise RuntimeError(f"Expected five fold models for {task}/{unit}")
             units[genus][unit] = {
                 axis: np.mean(np.stack([rep[axis] for rep in reps]), axis=0)
                 for axis in ("micro", "macro")
             }
-    if task == "logo" and (len(units) != 14 or any(len(children) != 1 for children in units.values())):
-        raise RuntimeError("LOGO OSCR hierarchy must contain 14 held genera × five folds")
-    if task == "loso" and (len(units) != 5 or sum(len(children) for children in units.values()) != 11):
-        raise RuntimeError("LOSO OSCR hierarchy must contain five genera and eleven held species")
+    if task == "logo" and (
+        len(units) != 14 or any(len(children) != 1 for children in units.values())
+    ):
+        raise RuntimeError(
+            "LOGO OSCR hierarchy must contain 14 held genera × five folds"
+        )
+    if task == "loso" and (
+        len(units) != 5 or sum(len(children) for children in units.values()) != 11
+    ):
+        raise RuntimeError(
+            "LOSO OSCR hierarchy must contain five genera and eleven held species"
+        )
     return sorted(units), units
 
 
@@ -179,15 +231,21 @@ def bootstrap_curves(task: str, units: dict, seed: int, axis: str) -> np.ndarray
             # five paired partition folds before the species bootstrap.
             all_units = [(g, u) for g in genera for u in sorted(units[g])]
             selected = rng.choice(len(all_units), size=len(all_units), replace=True)
-            curves = [units[all_units[int(i)][0]][all_units[int(i)][1]]["micro"] for i in selected]
+            curves = [
+                units[all_units[int(i)][0]][all_units[int(i)][1]]["micro"]
+                for i in selected
+            ]
             out[b] = np.mean(np.stack(curves), axis=0)
             continue
         drawn_genera = rng.choice(genera, size=len(genera), replace=True)
         per_genus = []
         for genus in drawn_genera:
             children = sorted(units[genus])
-            sampled_units = (rng.choice(children, size=len(children), replace=True)
-                             if task == "loso" else [children[0]])
+            sampled_units = (
+                rng.choice(children, size=len(children), replace=True)
+                if task == "loso"
+                else [children[0]]
+            )
             curves = [units[genus][child][axis] for child in sampled_units]
             per_genus.append(np.mean(np.stack(curves), axis=0))
         out[b] = np.mean(np.stack(per_genus), axis=0)
@@ -196,7 +254,9 @@ def bootstrap_curves(task: str, units: dict, seed: int, axis: str) -> np.ndarray
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--tasks", nargs="+", choices=("loso", "logo"), default=("loso", "logo"))
+    parser.add_argument(
+        "--tasks", nargs="+", choices=("loso", "logo"), default=("loso", "logo")
+    )
     args = parser.parse_args()
     input_dir = HERE / "new_protocol_outputs"
     all_auc_rows, curve_rows, summaries = [], [], []
@@ -214,60 +274,102 @@ def main() -> None:
             genera, units = unit_curves(task, method, curves, metadata)
             all_units = [(g, u) for g in genera for u in sorted(units[g])]
             point = {
-                "micro": np.mean(np.stack([units[g][u]["micro"] for g, u in all_units]), axis=0),
-                "macro": np.mean(np.stack([
-                    np.mean(np.stack([units[g][u]["macro"] for u in sorted(units[g])]), axis=0)
-                    for g in genera]), axis=0),
+                "micro": np.mean(
+                    np.stack([units[g][u]["micro"] for g, u in all_units]), axis=0
+                ),
+                "macro": np.mean(
+                    np.stack(
+                        [
+                            np.mean(
+                                np.stack(
+                                    [units[g][u]["macro"] for u in sorted(units[g])]
+                                ),
+                                axis=0,
+                            )
+                            for g in genera
+                        ]
+                    ),
+                    axis=0,
+                ),
             }
-            for axis_index, (axis, output_axis) in enumerate((
+            for axis_index, (axis, output_axis) in enumerate(
+                (
                     ("micro", "unknown_fpr_micro_model_mean"),
-                    ("macro", "unknown_far_macro_by_genus"))):
-                bootstrap_seed = SEED_BASE + 1000 * (0 if task == "loso" else 1) + method_index * 10 + axis_index
+                    ("macro", "unknown_far_macro_by_genus"),
+                )
+            ):
+                bootstrap_seed = (
+                    SEED_BASE
+                    + 1000 * (0 if task == "loso" else 1)
+                    + method_index * 10
+                    + axis_index
+                )
                 bootstrap = bootstrap_curves(task, units, bootstrap_seed, axis)
                 low, high = np.quantile(bootstrap, [0.025, 0.975], axis=0)
                 auc_mean = float(np.trapz(point[axis], GRID))
                 auc_boot = np.trapz(bootstrap, GRID, axis=1)
                 auc_ci = np.quantile(auc_boot, [0.025, 0.975])
-                summaries.append({"protocol": task, "method": method, "x_axis": output_axis,
-                                  "models": len([k for k in curves if k[1] == method]),
-                                  "held_genera": len(genera),
-                                  "held_taxonomic_units": sum(len(units[g]) for g in genera),
-                                  "mean_oscr_auc": auc_mean, "ci95_low_holdout_unit_bootstrap": float(auc_ci[0]),
-                                  "ci95_high_holdout_unit_bootstrap": float(auc_ci[1]),
-                                  "bootstrap_replicates": BOOTSTRAPS,
-                                  "bootstrap_seed": bootstrap_seed,
-                                  "bootstrap_unit": ("held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro")})
+                summaries.append(
+                    {
+                        "protocol": task,
+                        "method": method,
+                        "x_axis": output_axis,
+                        "models": len([k for k in curves if k[1] == method]),
+                        "held_genera": len(genera),
+                        "held_taxonomic_units": sum(len(units[g]) for g in genera),
+                        "mean_oscr_auc": auc_mean,
+                        "ci95_low_holdout_unit_bootstrap": float(auc_ci[0]),
+                        "ci95_high_holdout_unit_bootstrap": float(auc_ci[1]),
+                        "bootstrap_replicates": BOOTSTRAPS,
+                        "bootstrap_seed": bootstrap_seed,
+                        "bootstrap_unit": (
+                            "held taxonomic unit; five folds averaged within each unit; genus→species for LOSO genus-macro"
+                        ),
+                    }
+                )
                 for x, y, lo, hi in zip(GRID, point[axis], low, high):
-                    curve_rows.append({"protocol": task, "method": method, "x_axis": output_axis,
-                                       "unknown_acceptance": float(x),
-                                       "known_correctly_classified_accepted": float(y),
-                                       "ci95_low_holdout_unit_bootstrap": float(lo),
-                                       "ci95_high_holdout_unit_bootstrap": float(hi),
-                                       "bootstrap_replicates": BOOTSTRAPS,
-                                       "bootstrap_seed": bootstrap_seed,
-                                       "bootstrap_unit": "held taxonomic unit; five folds averaged within unit"})
+                    curve_rows.append(
+                        {
+                            "protocol": task,
+                            "method": method,
+                            "x_axis": output_axis,
+                            "unknown_acceptance": float(x),
+                            "known_correctly_classified_accepted": float(y),
+                            "ci95_low_holdout_unit_bootstrap": float(lo),
+                            "ci95_high_holdout_unit_bootstrap": float(hi),
+                            "bootstrap_replicates": BOOTSTRAPS,
+                            "bootstrap_seed": bootstrap_seed,
+                            "bootstrap_unit": "held taxonomic unit; five folds averaged within unit",
+                        }
+                    )
     out_auc = HERE / "new_protocol_oscr_model_auc.csv"
     out_curve = HERE / "new_protocol_oscr_curves.csv"
     out_summary = HERE / "new_protocol_oscr_auc_summary.csv"
     write_csv(out_auc, all_auc_rows)
     write_csv(out_curve, curve_rows)
     write_csv(out_summary, summaries)
-    report = {"status": "partial" if set(args.tasks) != {"loso", "logo"} else "complete",
-              "protocols": list(args.tasks), "model_auc_rows": len(all_auc_rows),
-              "curve_rows": len(curve_rows), "summary_rows": len(summaries),
-              "methods": list(METHODS), "targets_used_for_score_roster": [0.95],
-              "oscr_definition": "score-threshold sweep; unknown acceptance/FPR on x, known correctly classified and accepted on y; ties enter together",
-              "micro_x": "per-model unknown FPR, averaged equally across held species (LOSO) or held genera (LOGO); raw scores are not pooled across models",
-              "macro_x": "unweighted mean unknown acceptance by held genus after averaging held species within genus for LOSO",
-              "uncertainty": "2,000 held-unit bootstrap replicates; micro resamples held units equally, genus-macro resamples genus then species in LOSO; five fold curves are averaged within each unit. Separate from voucher-hierarchical FAR/known intervals.",
-              "input_sha256": input_hashes,
-              "output_sha256": {p.name: sha256(p) for p in (out_auc, out_curve, out_summary)},
-              "outputs": [out_auc.name, out_curve.name, out_summary.name]}
+    report = {
+        "status": "partial" if set(args.tasks) != {"loso", "logo"} else "complete",
+        "protocols": list(args.tasks),
+        "model_auc_rows": len(all_auc_rows),
+        "curve_rows": len(curve_rows),
+        "summary_rows": len(summaries),
+        "methods": list(METHODS),
+        "targets_used_for_score_roster": [0.95],
+        "oscr_definition": "score-threshold sweep; unknown acceptance/FPR on x, known correctly classified and accepted on y; ties enter together",
+        "micro_x": "per-model unknown FPR, averaged equally across held species (LOSO) or held genera (LOGO); raw scores are not pooled across models",
+        "macro_x": "unweighted mean unknown acceptance by held genus after averaging held species within genus for LOSO",
+        "uncertainty": "2,000 held-unit bootstrap replicates; micro resamples held units equally, genus-macro resamples genus then species in LOSO; five fold curves are averaged within each unit. Separate from voucher-hierarchical FAR/known intervals.",
+        "input_sha256": input_hashes,
+        "output_sha256": {p.name: sha256(p) for p in (out_auc, out_curve, out_summary)},
+        "outputs": [out_auc.name, out_curve.name, out_summary.name],
+    }
     audit_path = HERE / "new_protocol_oscr_audit.json"
-    audit_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    audit_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
     main()
-
